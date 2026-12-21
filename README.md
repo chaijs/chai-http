@@ -64,25 +64,28 @@ request.execute(app)
   .get('/')
 ```
 
-When passing an `app` to `request.execute()`, it will automatically open the server for
-incoming requests (by calling `listen()`) and, once a request has been made
-the server will automatically shut down (by calling `.close()`). If you want to
-keep the server open, perhaps if you're making multiple requests, you must call
-`.keepOpen()` after `.request()`, and manually close the server down:
+By default, `request.execute(app)` starts the server if needed and closes
+it when the request finishes.
+
+To make multiple requests to the same server, call `.keepOpen()` on the
+result of `request.execute(app)`. Close the server in a `finally` block
+so it also shuts down if a request fails.
 
 ```js
 import {request} from 'chai-http';
 
-const requester = request.Request(app).keepOpen()
+const requester = request.execute(app).keepOpen();
 
-Promise.all([
-  requester.get('/a'),
-  requester.get('/b'),
-])
-.then(responses => { /* ... */ })
-.then(() => requester.close())
+try {
+  const responses = await Promise.all([
+    requester.get('/a'),
+    requester.get('/b')
+  ]);
+  // Check the responses here.
+} finally {
+  requester.close();
+}
 ```
-
 
 #### URL
 
