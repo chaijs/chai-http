@@ -412,12 +412,22 @@ expect(req).to.not.have.param('limit');
 * **@param** _{String}_ parameter value
 
 Assert that a `Request` or `Response` object has a cookie header with a
-given key, (optionally) equal to value
+given key, (optionally) equal to value.
+
+In Node.js, use `res.req` to check the outgoing request's `Cookie` header.
+This is the client-side request, not the request object in your server handler.
 
 ```js
+const res = await request.execute(app).get('/').set('Cookie', 'session_id=1234');
+const req = res.req;
 expect(req).to.have.cookie('session_id');
 expect(req).to.have.cookie('session_id', '1234');
 expect(req).to.not.have.cookie('PHPSESSID');
+```
+
+If your app replies with `Set-Cookie: session_id=1234`, assert on `res` instead:
+
+```js
 expect(res).to.have.cookie('session_id');
 expect(res).to.have.cookie('session_id', '1234');
 expect(res).to.not.have.cookie('PHPSESSID');
