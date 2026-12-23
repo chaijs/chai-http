@@ -263,6 +263,22 @@ request.execute(app)
   });
 ```
 
+#### Checking a binary response in Node.js
+
+For a small `application/octet-stream` response, call `.buffer(true)` before
+awaiting the request. This collects the response bytes in `res.body` as a
+`Buffer`, so you can check its length or compare its contents directly:
+
+```js
+import {expect} from 'chai';
+import {request} from 'chai-http';
+
+// /download serves three bytes: 00 80 ff.
+const res = await request.execute(app).get('/download').buffer(true);
+expect(res.body.byteLength).to.equal(3);
+expect(res.body).to.deep.equal(Buffer.from([0x00, 0x80, 0xff]));
+```
+
 #### Retaining cookies with each request
 
 Sometimes you need to keep cookies from one request, and send them with the
