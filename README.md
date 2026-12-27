@@ -29,7 +29,7 @@ chai.use(chaiHttp);
 import {default as chaiHttp, request} from "chai-http";
 chai.use(chaiHttp);
 
-request.get(...).send(...);
+request.execute('http://localhost:8080').get('/');
 
 // or setting up an app
 request.execute(app);

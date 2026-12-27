@@ -342,6 +342,14 @@ describe('assertions', function () {
     }).should.throw(
       "expected cookie 'name2' to have value 'value' but got 'value2'"
     );
+
+    res.should.not.have.cookie('foo', 'bar');
+
+    (function () {
+      res.should.have.cookie('foo', 'bar');
+    }).should.throw(
+      "expected cookie 'foo' to have value 'bar' but got undefined"
+    );
   });
 
   it('#cookie (request)', function () {
