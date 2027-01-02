@@ -88,6 +88,19 @@ describe('assertions', function () {
     }).should.throw("expected header 'bar' not to match /^fo/ but got 'foo'");
   });
 
+  it('#header does not match a missing header against a regular expression', function () {
+    const res = {headers: {'x-empty': ''}};
+
+    (function () {
+      res.should.have.header('x-request-id', /.+/);
+    }).should.throw(
+      "expected header 'x-request-id' to match /.+/ but got undefined"
+    );
+
+    res.should.not.have.header('x-request-id', /.+/);
+    res.should.have.header('x-empty', /^$/);
+  });
+
   it('#header case insensitive', function () {
     const req = {headers: {foo: 'bar'}};
     const res = {
